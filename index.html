@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academic GPA & Grade Calculator — Created By Muhammad Waris</title>
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load Google Font: Inter & Noto Sans (for Cyrillic/Kazakh support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 space-y-3">
+      <!-- Top Row: Brand Title + Language Switcher -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            4.0
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 data-i18n="appTitle" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Academic GPA & Grade Calculator</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Created By Muhammad Waris
+              </span>
+            </div>
+            <p data-i18n="appSubtitle" class="text-xs sm:text-sm text-slate-500">Points-Based Alphabetic & Traditional 5-Point System</p>
+          </div>
+        </div>
+
+        <!-- Language Switcher (English / Қазақша / Русский) -->
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <div class="bg-slate-100 p-1 rounded-xl inline-flex border border-slate-200/80" role="group" aria-label="Language Switcher">
+            <button
+              id="lang-en"
+              type="button"
+              onclick="setLanguage('en')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-indigo-600 shadow-sm"
+            >
+              English
+            </button>
+            <button
+              id="lang-kk"
+              type="button"
+              onclick="setLanguage('kk')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900"
+            >
+              Қазақша
+            </button>
+            <button
+              id="lang-ru"
+              type="button"
+              onclick="setLanguage('ru')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900"
+            >
+              Русский
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Pills -->
+      <div class="bg-slate-100 p-1 rounded-xl inline-flex w-full sm:w-auto" role="tablist">
+        <button
+          id="tab-single"
+          type="button"
+          onclick="switchMode('single')"
+          data-i18n="tabSingle"
+          class="flex-1 sm:flex-initial px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-indigo-600 shadow-sm"
+        >
+          1. Total Percentage
+        </button>
+        <button
+          id="tab-subjects"
+          type="button"
+          onclick="switchMode('subjects')"
+          data-i18n="tabSubjects"
+          class="flex-1 sm:flex-initial px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900"
+        >
+          2. Subject-by-Subject GPA
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- MODE 1: SINGLE TOTAL PERCENTAGE CALCULATOR                -->
+    <!-- ========================================================= -->
+    <section id="mode-single" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+        <div class="max-w-xl mx-auto text-center space-y-2 mb-6">
+          <span data-i18n="instantBadge" class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide uppercase">
+            Instant Conversion
+          </span>
+          <h2 data-i18n="singleTitle" class="text-xl sm:text-2xl font-bold text-slate-900">Enter Your Total Percentage</h2>
+          <p data-i18n="singleDesc" class="text-sm text-slate-500">
+            Type your overall score (0–100%) to immediately view your alphabetic grade, 4.0 GPA equivalent, and traditional 5-point mark.
+          </p>
+        </div>
+
+        <!-- Percentage Input Box -->
+        <div class="max-w-md mx-auto">
+          <form onsubmit="handleSingleFormSubmit(event)" novalidate>
+            <label for="single-percent-input" data-i18n="totalPercentLabel" class="block text-sm font-bold text-slate-800 mb-2">
+              Total Percentage (%)
+            </label>
+            <div class="relative">
+              <input
+                id="single-percent-input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="100"
+                step="0.01"
+                data-i18n-placeholder="singlePlaceholder"
+                placeholder="e.g. 87.5"
+                oninput="handleSingleInputTyping()"
+                class="w-full text-center text-2xl sm:text-3xl font-extrabold py-4 px-5 pr-12 rounded-2xl border-2 border-slate-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all text-slate-900 placeholder:text-slate-300"
+              />
+              <span class="absolute right-5 top-1/2 -translate-y-1/2 text-xl font-bold text-slate-400 pointer-events-none">%</span>
+            </div>
+
+            <!-- Validation Message for Mode 1 -->
+            <p id="single-error" data-i18n="singleError" class="hidden mt-2 text-sm text-rose-600 font-medium text-center">
+              Please enter a valid percentage between 0 and 100.
+            </p>
+
+            <!-- Calculate Result Button -->
+            <button
+              type="submit"
+              data-i18n="calcResultBtn"
+              class="mt-3.5 w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+            >
+              Calculate Result
+            </button>
+          </form>
+
+          <!-- Quick Preset Buttons -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+            <span data-i18n="quickTest" class="text-xs text-slate-400 mr-1">Quick test:</span>
+            <button type="button" onclick="setQuickPercent(96)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">96% (A)</button>
+            <button type="button" onclick="setQuickPercent(88)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">88% (B+)</button>
+            <button type="button" onclick="setQuickPercent(72)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">72% (C+)</button>
+            <button type="button" onclick="setQuickPercent(52)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">52% (D)</button>
+            <button type="button" onclick="setQuickPercent(40)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">40% (FX)</button>
+          </div>
+        </div>
+
+        <!-- Result Cards Grid -->
+        <div id="single-results" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Alphabetic Grade -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-center flex flex-col justify-center">
+            <span data-i18n="cardLetterTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Alphabetic Grade</span>
+            <div id="res-letter" class="mt-2 text-4xl font-extrabold text-slate-400">—</div>
+            <span id="res-range" class="mt-1 text-xs text-slate-400">Range: —</span>
+          </div>
+
+          <!-- Digital Equivalent (GPA) -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-center flex flex-col justify-center">
+            <span data-i18n="cardGpaTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Digital Equivalent</span>
+            <div id="res-gpa" class="mt-2 text-4xl font-extrabold text-slate-400">—</div>
+            <span data-i18n="scale4" class="mt-1 text-xs text-slate-400">4.00 Scale</span>
+          </div>
+
+          <!-- Traditional System Mark -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-center flex flex-col justify-center">
+            <span data-i18n="cardTradTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Traditional Mark</span>
+            <div id="res-traditional" class="mt-2 text-4xl font-extrabold text-slate-400">—</div>
+            <span id="res-traditional-label" class="mt-1 text-xs text-slate-400">5-Point System</span>
+          </div>
+
+          <!-- Academic Status -->
+          <div id="res-status-card" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-center flex flex-col justify-center">
+            <span data-i18n="cardStatusTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Academic Status</span>
+            <div id="res-status" class="mt-2 text-lg font-bold text-slate-400">Awaiting Score</div>
+            <span id="res-status-detail" class="mt-1 text-xs text-slate-400">Enter 0–100 above</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODE 2: SUBJECT-BY-SUBJECT GPA CALCULATOR                 -->
+    <!-- ========================================================= -->
+    <section id="mode-subjects" class="hidden space-y-6">
+
+      <!-- Cumulative Summary Dashboard -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-indigo-600 text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span data-i18n="cumGpaTitle" class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Cumulative GPA</span>
+            <span id="cum-letter-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold">
+              —
+            </span>
+          </div>
+          <div id="cum-gpa" class="mt-3 text-4xl font-extrabold tracking-tight">0.00</div>
+          <p data-i18n="cumGpaSub" class="mt-1 text-xs text-indigo-100">Weighted by course credits (4.00 max)</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <span data-i18n="weightedAvgTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Weighted Average %</span>
+          <div id="cum-avg-percent" class="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900">0.0%</div>
+          <p id="cum-traditional-summary" class="mt-1 text-xs text-slate-500">Traditional Equivalent: —</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <span data-i18n="totalCreditsTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Credits & Subjects</span>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="cum-credits" class="text-3xl sm:text-4xl font-extrabold text-slate-900">0</span>
+            <span data-i18n="creditsWord" class="text-sm font-medium text-slate-500">credits</span>
+          </div>
+          <p id="cum-subject-count" class="mt-1 text-xs text-slate-500">0 subjects added</p>
+        </div>
+      </div>
+
+      <!-- Add Subject Form Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h2 data-i18n="addSubjectTitle" class="text-base sm:text-lg font-bold text-slate-900 mb-4">Add Subject Score</h2>
+        <form id="add-subject-form" onsubmit="handleAddSubject(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+          <!-- Subject Name -->
+          <div class="sm:col-span-5">
+            <label for="subj-name" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              <span data-i18n="subjNameLabel">Subject Name</span>
+              <span data-i18n="optionalTag" class="text-slate-400 font-normal">(Optional)</span>
+            </label>
+            <input
+              id="subj-name"
+              type="text"
+              data-i18n-placeholder="subjNamePlaceholder"
+              placeholder="e.g. Calculus I"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm text-slate-900 placeholder:text-slate-400"
+            />
+          </div>
+
+          <!-- Percentage -->
+          <div class="sm:col-span-3">
+            <label for="subj-percent" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              <span data-i18n="subjPercentLabel">Percentage (0–100)</span> <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <input
+                id="subj-percent"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="100"
+                step="0.01"
+                required
+                placeholder="85"
+                class="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-semibold text-slate-900 placeholder:text-slate-400"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+            </div>
+          </div>
+
+          <!-- Credits -->
+          <div class="sm:col-span-2">
+            <label for="subj-credits" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              <span data-i18n="subjCreditsLabel">Credits</span>
+              <span data-i18n="defaultTag" class="text-slate-400 font-normal">(Default 1)</span>
+            </label>
+            <input
+              id="subj-credits"
+              type="number"
+              inputmode="decimal"
+              min="1"
+              max="30"
+              step="0.5"
+              value="1"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-semibold text-slate-900"
+            />
+          </div>
+
+          <!-- Submit Button -->
+          <div class="sm:col-span-2">
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span data-i18n="addBtn">Add</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Form Validation Error -->
+        <p id="subject-form-error" class="hidden mt-3 text-xs sm:text-sm text-rose-600 font-medium"></p>
+      </div>
+
+      <!-- Subjects List Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 data-i18n="enteredSubjectsTitle" class="text-sm sm:text-base font-bold text-slate-900">Entered Subjects</h3>
+          <button
+            id="clear-all-btn"
+            type="button"
+            onclick="clearAllSubjects()"
+            data-i18n="clearAllBtn"
+            class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition"
+          >
+            Clear All
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="subjects-empty-state" class="p-10 text-center space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <p data-i18n="emptyTitle" class="text-sm font-semibold text-slate-700">No subjects added yet</p>
+          <p data-i18n="emptyDesc" class="text-xs text-slate-500 max-w-sm mx-auto">
+            Add your subjects one by one above. Leave credits at 1 for equal weighting, or enter specific ECTS/credit hours.
+          </p>
+        </div>
+
+        <!-- Responsive Table -->
+        <div id="subjects-table-wrapper" class="hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-3 sm:px-4 text-center w-10">#</th>
+                <th data-i18n="colSubject" class="py-3 px-4 sm:px-5">Subject</th>
+                <th data-i18n="colScore" class="py-3 px-3 text-right">Score</th>
+                <th data-i18n="colCredits" class="py-3 px-3 text-center">Credits</th>
+                <th data-i18n="colGrade" class="py-3 px-3 text-center">Grade</th>
+                <th data-i18n="colGpa" class="py-3 px-3 text-center">GPA</th>
+                <th data-i18n="colTraditional" class="py-3 px-3 text-center">Traditional</th>
+                <th data-i18n="colAction" class="py-3 px-4 sm:px-5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="subjects-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- COLLAPSIBLE REFERENCE GRADING SCALE                       -->
+    <!-- ========================================================= -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <button
+        type="button"
+        onclick="toggleReferenceScale()"
+        class="w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition"
+        aria-expanded="false"
+        id="reference-toggle-btn"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">
+            ?
+          </span>
+          <div>
+            <h3 data-i18n="refTitle" class="text-sm sm:text-base font-bold text-slate-900">Full Grading Scale Reference Table</h3>
+            <p data-i18n="refSubtitle" class="text-xs text-slate-500">Click to view percentage intervals, digital equivalents, and traditional marks</p>
+          </div>
+        </div>
+        <svg id="reference-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+
+      <div id="reference-panel" class="hidden border-t border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <th data-i18n="refColGrade" class="py-3 px-5">Alphabetic Grade</th>
+              <th data-i18n="refColDigital" class="py-3 px-4">Digital Equivalent</th>
+              <th data-i18n="refColPoints" class="py-3 px-4">Points (% Range)</th>
+              <th data-i18n="refColTrad" class="py-3 px-5">Traditional System Mark</th>
+            </tr>
+          </thead>
+          <tbody id="reference-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center space-y-1.5 border-t border-slate-200/70">
+    <p class="text-xs sm:text-sm font-bold text-indigo-600">
+      Created By Muhammad Waris
+    </p>
+    <p data-i18n="footerFormula" class="text-xs text-slate-400">
+      Points-Based & Rating Alphabetic Assessment System • Weighted GPA Formula: Σ(Digital Equivalent × Credits) ÷ Σ(Credits)
+    </p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. TRILINGUAL TRANSLATIONS (ENGLISH, KAZAKH, RUSSIAN)
+    // =========================================================================
+    let currentLang = 'en';
+
+    const TRANSLATIONS = {
+      en: {
+        appTitle: 'Academic GPA & Grade Calculator',
+        appSubtitle: 'Points-Based Alphabetic & Traditional 5-Point System',
+        tabSingle: '1. Total Percentage',
+        tabSubjects: '2. Subject-by-Subject GPA',
+        instantBadge: 'Instant Conversion',
+        singleTitle: 'Enter Your Total Percentage',
+        singleDesc: 'Type your overall score (0–100%) to immediately view your alphabetic grade, 4.0 GPA equivalent, and traditional 5-point mark.',
+        totalPercentLabel: 'Total Percentage (%)',
+        singlePlaceholder: 'e.g. 87.5',
+        singleError: 'Please enter a valid percentage between 0 and 100.',
+        calcResultBtn: 'Calculate Result',
+        quickTest: 'Quick test:',
+        cardLetterTitle: 'Alphabetic Grade',
+        cardGpaTitle: 'Digital Equivalent',
+        scale4: '4.00 Scale',
+        cardTradTitle: 'Traditional Mark',
+        system5: '5-Point System',
+        cardStatusTitle: 'Academic Status',
+        awaitingScore: 'Awaiting Score',
+        enterAbove: 'Enter 0–100 above',
+        rangePrefix: 'Range:',
+        cumGpaTitle: 'Cumulative GPA',
+        cumGpaSub: 'Weighted by course credits (4.00 max)',
+        weightedAvgTitle: 'Weighted Average %',
+        tradEquivPrefix: 'Traditional Equivalent:',
+        totalCreditsTitle: 'Total Credits & Subjects',
+        creditsWord: 'credits',
+        subjectsAdded: (n) => `${n} ${n === 1 ? 'subject' : 'subjects'} added`,
+        addSubjectTitle: 'Add Subject Score',
+        subjNameLabel: 'Subject Name',
+        optionalTag: '(Optional)',
+        subjNamePlaceholder: 'e.g. Calculus I',
+        subjPercentLabel: 'Percentage (0–100)',
+        subjCreditsLabel: 'Credits',
+        defaultTag: '(Default 1)',
+        addBtn: 'Add',
+        errInvalidPercent: 'Please enter a valid subject percentage between 0 and 100.',
+        errInvalidCredits: 'Credits must be at least 1 (e.g. 1, 3, or 5).',
+        defaultSubjectName: (n) => `Subject #${n}`,
+        enteredSubjectsTitle: 'Entered Subjects',
+        clearAllBtn: 'Clear All',
+        emptyTitle: 'No subjects added yet',
+        emptyDesc: 'Add your subjects one by one above. Leave credits at 1 for equal weighting, or enter specific ECTS/credit hours.',
+        colSubject: 'Subject',
+        colScore: 'Score',
+        colCredits: 'Credits',
+        colGrade: 'Grade',
+        colGpa: 'GPA',
+        colTraditional: 'Traditional',
+        colAction: 'Action',
+        removeTitle: 'Remove subject',
+        refTitle: 'Full Grading Scale Reference Table',
+        refSubtitle: 'Click to view percentage intervals, digital equivalents, and traditional marks',
+        refColGrade: 'Alphabetic Grade',
+        refColDigital: 'Digital Equivalent',
+        refColPoints: 'Points (% Range)',
+        refColTrad: 'Traditional System Mark',
+        footerFormula: 'Points-Based & Rating Alphabetic Assessment System • Weighted GPA Formula: Σ(Digital Equivalent × Credits) ÷ Σ(Credits)',
+        tradLabels: {
+          5: '5 (Excellent)',
+          4: '4 (Good)',
+          3: '3 (Satisfactory)',
+          2: '2 (Unsatisfactory)',
+        },
+        statuses: {
+          A:  { status: 'Passed', detail: 'Highest Distinction' },
+          'A-': { status: 'Passed', detail: 'Excellent Standing' },
+          'B+': { status: 'Passed', detail: 'Good Standing' },
+          B:  { status: 'Passed', detail: 'Good Standing' },
+          'B-': { status: 'Passed', detail: 'Good Standing' },
+          'C+': { status: 'Passed', detail: 'Good Standing' },
+          C:  { status: 'Passed', detail: 'Satisfactory Standing' },
+          'C-': { status: 'Passed', detail: 'Satisfactory Standing' },
+          'D+': { status: 'Passed', detail: 'Satisfactory Standing' },
+          D:  { status: 'Passed', detail: 'Minimum Passing Grade' },
+          FX: { status: 'FX — Retake Exam', detail: 'Unsatisfactory - Retake Exam' },
+          F:  { status: 'F — Repeat Course', detail: 'Unsatisfactory - Repeat Course' },
+        },
+      },
+      kk: {
+        appTitle: 'Академиялық GPA және баға калькуляторы',
+        appSubtitle: 'Балдық-рейтингтік әріптік және дәстүрлі 5 балдық жүйе',
+        tabSingle: '1. Жалпы пайыз',
+        tabSubjects: '2. Пәндер бойынша GPA',
+        instantBadge: 'Жылдам есептеу',
+        singleTitle: 'Жалпы пайызыңызды енгізіңіз',
+        singleDesc: 'Әріптік бағаны, 4.0 GPA баламасын және дәстүрлі 5 балдық бағаны бірден көру үшін жалпы пайызды (0–100%) енгізіңіз.',
+        totalPercentLabel: 'Жалпы пайыз (%)',
+        singlePlaceholder: 'мысалы: 87.5',
+        singleError: '0 мен 100 аралығындағы дұрыс пайыздық мәнді енгізіңіз.',
+        calcResultBtn: 'Нәтижені есептеу',
+        quickTest: 'Жылдам тексеру:',
+        cardLetterTitle: 'Әріптік баға',
+        cardGpaTitle: 'Сандық баламасы',
+        scale4: '4.00 шкаласы',
+        cardTradTitle: 'Дәстүрлі баға',
+        system5: '5 балдық жүйе',
+        cardStatusTitle: 'Академиялық мәртебе',
+        awaitingScore: 'Балл күтілуде',
+        enterAbove: 'Жоғарыда 0–100 енгізіңіз',
+        rangePrefix: 'Аралық:',
+        cumGpaTitle: 'Жиынтық GPA',
+        cumGpaSub: 'Кредиттер бойынша салмақталған (макс. 4.00)',
+        weightedAvgTitle: 'Орташа салмақталған %',
+        tradEquivPrefix: 'Дәстүрлі баламасы:',
+        totalCreditsTitle: 'Жалпы кредиттер мен пәндер',
+        creditsWord: 'кредит',
+        subjectsAdded: (n) => `${n} пән қосылды`,
+        addSubjectTitle: 'Пән балын қосу',
+        subjNameLabel: 'Пән атауы',
+        optionalTag: '(Міндетті емес)',
+        subjNamePlaceholder: 'мысалы: Жоғары математика',
+        subjPercentLabel: 'Пайыз (0–100)',
+        subjCreditsLabel: 'Кредиттер',
+        defaultTag: '(Әдепкі 1)',
+        addBtn: 'Қосу',
+        errInvalidPercent: 'Пән бойынша 0 мен 100 аралығындағы дұрыс пайызды енгізіңіз.',
+        errInvalidCredits: 'Кредит саны кемінде 1 болуы керек (мысалы: 1, 3 немесе 5).',
+        defaultSubjectName: (n) => `Пән №${n}`,
+        enteredSubjectsTitle: 'Енгізілген пәндер',
+        clearAllBtn: 'Барлығын тазалау',
+        emptyTitle: 'Әзірге пәндер қосылмаған',
+        emptyDesc: 'Жоғарыда пәндеріңізді біртіндеп қосыңыз. Тең салмақ үшін кредит санын 1 күйінде қалдырыңыз немесе ECTS кредиттерін енгізіңіз.',
+        colSubject: 'Пән',
+        colScore: 'Балл',
+        colCredits: 'Кредит',
+        colGrade: 'Баға',
+        colGpa: 'GPA',
+        colTraditional: 'Дәстүрлі',
+        colAction: 'Әрекет',
+        removeTitle: 'Пәнді өшіру',
+        refTitle: 'Бағалау шкаласының толық анықтамалық кестесі',
+        refSubtitle: 'Пайыздық аралықтарды, сандық баламаларды және дәстүрлі бағаларды көру үшін басыңыз',
+        refColGrade: 'Әріптік баға',
+        refColDigital: 'Сандық баламасы',
+        refColPoints: 'Балдар (% аралығы)',
+        refColTrad: 'Дәстүрлі жүйе бағасы',
+        footerFormula: 'Балдық-рейтингтік әріптік бағалау жүйесі • Салмақталған GPA формуласы: Σ(Сандық балама × Кредит) ÷ Σ(Кредит)',
+        tradLabels: {
+          5: '5 (Өте жақсы)',
+          4: '4 (Жақсы)',
+          3: '3 (Қанағаттанарлық)',
+          2: '2 (Қанағаттанарлықсыз)',
+        },
+        statuses: {
+          A:  { status: 'Өтті', detail: 'Үздік нәтиже' },
+          'A-': { status: 'Өтті', detail: 'Өте жақсы деңгей' },
+          'B+': { status: 'Өтті', detail: 'Жақсы деңгей' },
+          B:  { status: 'Өтті', detail: 'Жақсы деңгей' },
+          'B-': { status: 'Өтті', detail: 'Жақсы деңгей' },
+          'C+': { status: 'Өтті', detail: 'Жақсы деңгей' },
+          C:  { status: 'Өтті', detail: 'Қанағаттанарлық деңгей' },
+          'C-': { status: 'Өтті', detail: 'Қанағаттанарлық деңгей' },
+          'D+': { status: 'Өтті', detail: 'Қанағаттанарлық деңгей' },
+          D:  { status: 'Өтті', detail: 'Ең төменгі өту балы' },
+          FX: { status: 'FX — Қайта тапсыру', detail: 'Қанағаттанарлықсыз - Емтиханды қайта тапсыру' },
+          F:  { status: 'F — Пәнді қайта оқу', detail: 'Қанағаттанарлықсыз - Пәнді қайта оқу' },
+        },
+      },
+      ru: {
+        appTitle: 'Академический калькулятор GPA и оценок',
+        appSubtitle: 'Балльно-рейтинговая буквенная и традиционная 5-балльная система',
+        tabSingle: '1. Общий процент',
+        tabSubjects: '2. GPA по предметам',
+        instantBadge: 'Мгновенный расчёт',
+        singleTitle: 'Введите ваш общий процент',
+        singleDesc: 'Введите итоговый балл (0–100%), чтобы сразу увидеть буквенную оценку, эквивалент GPA 4.0 и традиционную 5-балльную оценку.',
+        totalPercentLabel: 'Общий процент (%)',
+        singlePlaceholder: 'например: 87.5',
+        singleError: 'Пожалуйста, введите корректный процент от 0 до 100.',
+        calcResultBtn: 'Рассчитать результат',
+        quickTest: 'Быстрый тест:',
+        cardLetterTitle: 'Буквенная оценка',
+        cardGpaTitle: 'Цифровой эквивалент',
+        scale4: 'Шкала 4.00',
+        cardTradTitle: 'Традиционная оценка',
+        system5: '5-балльная система',
+        cardStatusTitle: 'Академический статус',
+        awaitingScore: 'Ожидание балла',
+        enterAbove: 'Введите 0–100 выше',
+        rangePrefix: 'Диапазон:',
+        cumGpaTitle: 'Итоговый GPA',
+        cumGpaSub: 'Взвешенный по кредитам (макс. 4.00)',
+        weightedAvgTitle: 'Средневзвешенный %',
+        tradEquivPrefix: 'Традиционный эквивалент:',
+        totalCreditsTitle: 'Всего кредитов и предметов',
+        creditsWord: 'кредитов',
+        subjectsAdded: (n) => `Добавлено предметов: ${n}`,
+        addSubjectTitle: 'Добавить оценку по предмету',
+        subjNameLabel: 'Название предмета',
+        optionalTag: '(Необязательно)',
+        subjNamePlaceholder: 'например: Высшая математика',
+        subjPercentLabel: 'Процент (0–100)',
+        subjCreditsLabel: 'Кредиты',
+        defaultTag: '(По умолч. 1)',
+        addBtn: 'Добавить',
+        errInvalidPercent: 'Введите корректный процент по предмету от 0 до 100.',
+        errInvalidCredits: 'Количество кредитов должно быть не менее 1 (например, 1, 3 или 5).',
+        defaultSubjectName: (n) => `Предмет №${n}`,
+        enteredSubjectsTitle: 'Добавленные предметы',
+        clearAllBtn: 'Очистить всё',
+        emptyTitle: 'Предметы ещё не добавлены',
+        emptyDesc: 'Добавляйте предметы по одному выше. Оставьте кредиты равными 1 для равного веса или укажите кредиты ECTS.',
+        colSubject: 'Предмет',
+        colScore: 'Балл',
+        colCredits: 'Кредиты',
+        colGrade: 'Оценка',
+        colGpa: 'GPA',
+        colTraditional: 'Традиц.',
+        colAction: 'Действие',
+        removeTitle: 'Удалить предмет',
+        refTitle: 'Полная справочная таблица шкалы оценок',
+        refSubtitle: 'Нажмите, чтобы просмотреть процентные интервалы, цифровые эквиваленты и традиционные оценки',
+        refColGrade: 'Буквенная оценка',
+        refColDigital: 'Цифровой эквивалент',
+        refColPoints: 'Баллы (% диапазон)',
+        refColTrad: 'Традиционная оценка',
+        footerFormula: 'Балльно-рейтинговая буквенная система оценки • Формула GPA: Σ(Цифровой эквивалент × Кредиты) ÷ Σ(Кредиты)',
+        tradLabels: {
+          5: '5 (Отлично)',
+          4: '4 (Хорошо)',
+          3: '3 (Удовлетворительно)',
+          2: '2 (Неудовлетворительно)',
+        },
+        statuses: {
+          A:  { status: 'Зачтено', detail: 'Высшее отличие' },
+          'A-': { status: 'Зачтено', detail: 'Отличный результат' },
+          'B+': { status: 'Зачтено', detail: 'Хороший результат' },
+          B:  { status: 'Зачтено', detail: 'Хороший результат' },
+          'B-': { status: 'Зачтено', detail: 'Хороший результат' },
+          'C+': { status: 'Зачтено', detail: 'Хороший результат' },
+          C:  { status: 'Зачтено', detail: 'Удовлетворительно' },
+          'C-': { status: 'Зачтено', detail: 'Удовлетворительно' },
+          'D+': { status: 'Зачтено', detail: 'Удовлетворительно' },
+          D:  { status: 'Зачтено', detail: 'Минимальный проходной балл' },
+          FX: { status: 'FX — Пересдача экзамена', detail: 'Неудовлетворительно - Пересдача экзамена' },
+          F:  { status: 'F — Повтор курса', detail: 'Неудовлетворительно - Повторное изучение курса' },
+        },
+      },
+    };
+
+    function t(key) {
+      return TRANSLATIONS[currentLang][key];
+    }
+
+    function setLanguage(lang) {
+      if (!TRANSLATIONS[lang]) return;
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      // Update active pill styles
+      ['en', 'kk', 'ru'].forEach((code) => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === lang) {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-indigo-600 shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      // Translate static text nodes
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        const val = t(key);
+        if (typeof val === 'string') {
+          el.textContent = val;
+        }
+      });
+
+      // Translate input placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        const val = t(key);
+        if (typeof val === 'string') {
+          el.setAttribute('placeholder', val);
+        }
+      });
+
+      // Re-render dynamic views without resetting user data
+      if (hasCalculatedSingle) {
+        calculateSinglePercent();
+      } else {
+        resetSingleResultsUI();
+      }
+      renderSubjectsAndGPA();
+      populateReferenceTable();
+    }
+
+    // =========================================================================
+    // 2. GRADING SCALE DEFINITION & LOOKUP LOGIC
+    // =========================================================================
+    const GRADING_SCALE = [
+      { letter: 'A',  gpa: 4.00, min: 95, max: 100, rangeLabel: '95 – 100%',  traditional: 5, tone: 'emerald' },
+      { letter: 'A-', gpa: 3.67, min: 90, max: 95,  rangeLabel: '90 – <95%',  traditional: 5, tone: 'emerald' },
+      { letter: 'B+', gpa: 3.33, min: 85, max: 90,  rangeLabel: '85 – <90%',  traditional: 4, tone: 'emerald' },
+      { letter: 'B',  gpa: 3.00, min: 80, max: 85,  rangeLabel: '80 – <85%',  traditional: 4, tone: 'emerald' },
+      { letter: 'B-', gpa: 2.67, min: 75, max: 80,  rangeLabel: '75 – <80%',  traditional: 4, tone: 'emerald' },
+      { letter: 'C+', gpa: 2.33, min: 70, max: 75,  rangeLabel: '70 – <75%',  traditional: 4, tone: 'amber' },
+      { letter: 'C',  gpa: 2.00, min: 65, max: 70,  rangeLabel: '65 – <70%',  traditional: 3, tone: 'amber' },
+      { letter: 'C-', gpa: 1.67, min: 60, max: 65,  rangeLabel: '60 – <65%',  traditional: 3, tone: 'amber' },
+      { letter: 'D+', gpa: 1.33, min: 55, max: 60,  rangeLabel: '55 – <60%',  traditional: 3, tone: 'amber' },
+      { letter: 'D',  gpa: 1.00, min: 50, max: 55,  rangeLabel: '50 – <55%',  traditional: 3, tone: 'amber' },
+      { letter: 'FX', gpa: 0.50, min: 25, max: 50,  rangeLabel: '25 – <50%',  traditional: 2, tone: 'rose' },
+      { letter: 'F',  gpa: 0.00, min: 0,  max: 25,  rangeLabel: '0 – <25%',   traditional: 2, tone: 'rose' }
+    ];
+
+    function getLocalizedTradText(traditionalMark) {
+      return TRANSLATIONS[currentLang].tradLabels[traditionalMark] || String(traditionalMark);
+    }
+
+    function getLocalizedStatus(letter) {
+      return TRANSLATIONS[currentLang].statuses[letter] || { status: '', detail: '' };
+    }
+
+    function evaluatePercentage(percent) {
+      if (typeof percent !== 'number' || Number.isNaN(percent) || percent < 0 || percent > 100) {
+        return null;
+      }
+      if (percent >= 95) return GRADING_SCALE[0];
+      for (let i = 1; i < GRADING_SCALE.length; i++) {
+        const tier = GRADING_SCALE[i];
+        if (percent >= tier.min && percent < tier.max) {
+          return tier;
+        }
+      }
+      return GRADING_SCALE[GRADING_SCALE.length - 1];
+    }
+
+    function getLetterFromGPA(gpa) {
+      if (gpa >= 3.84) return 'A';
+      if (gpa >= 3.50) return 'A-';
+      if (gpa >= 3.17) return 'B+';
+      if (gpa >= 2.84) return 'B';
+      if (gpa >= 2.50) return 'B-';
+      if (gpa >= 2.17) return 'C+';
+      if (gpa >= 1.84) return 'C';
+      if (gpa >= 1.50) return 'C-';
+      if (gpa >= 1.17) return 'D+';
+      if (gpa >= 0.75) return 'D';
+      if (gpa >= 0.25) return 'FX';
+      return 'F';
+    }
+
+    function getToneBadgeClasses(tone) {
+      const map = {
+        emerald: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        amber:   'bg-amber-100 text-amber-800 border-amber-200',
+        rose:    'bg-rose-100 text-rose-800 border-rose-200',
+      };
+      return map[tone] || 'bg-slate-100 text-slate-800 border-slate-200';
+    }
+
+    // =========================================================================
+    // 3. MODE SWITCHING
+    // =========================================================================
+    function switchMode(mode) {
+      const singleSection = document.getElementById('mode-single');
+      const subjectsSection = document.getElementById('mode-subjects');
+      const tabSingle = document.getElementById('tab-single');
+      const tabSubjects = document.getElementById('tab-subjects');
+
+      const activeClasses = ['bg-white', 'text-indigo-600', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-600', 'hover:text-slate-900'];
+
+      if (mode === 'single') {
+        singleSection.classList.remove('hidden');
+        subjectsSection.classList.add('hidden');
+        tabSingle.classList.add(...activeClasses);
+        tabSingle.classList.remove(...inactiveClasses);
+        tabSubjects.classList.remove(...activeClasses);
+        tabSubjects.classList.add(...inactiveClasses);
+      } else {
+        singleSection.classList.add('hidden');
+        subjectsSection.classList.remove('hidden');
+        tabSubjects.classList.add(...activeClasses);
+        tabSubjects.classList.remove(...inactiveClasses);
+        tabSingle.classList.remove(...activeClasses);
+        tabSingle.classList.add(...inactiveClasses);
+      }
+    }
+
+    // =========================================================================
+    // 4. MODE 1: SINGLE TOTAL PERCENTAGE HANDLERS
+    // =========================================================================
+    let hasCalculatedSingle = false;
+
+    function resetSingleResultsUI() {
+      const resLetter = document.getElementById('res-letter');
+      const resRange = document.getElementById('res-range');
+      const resGpa = document.getElementById('res-gpa');
+      const resTrad = document.getElementById('res-traditional');
+      const resTradLabel = document.getElementById('res-traditional-label');
+      const resStatusCard = document.getElementById('res-status-card');
+      const resStatus = document.getElementById('res-status');
+      const resStatusDetail = document.getElementById('res-status-detail');
+
+      resLetter.textContent = '—';
+      resLetter.className = 'mt-2 text-4xl font-extrabold text-slate-400';
+      resRange.textContent = `${t('rangePrefix')} —`;
+      resGpa.textContent = '—';
+      resGpa.className = 'mt-2 text-4xl font-extrabold text-slate-400';
+      resTrad.textContent = '—';
+      resTrad.className = 'mt-2 text-4xl font-extrabold text-slate-400';
+      resTradLabel.textContent = t('system5');
+      resStatusCard.className = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-center flex flex-col justify-center';
+      resStatus.textContent = t('awaitingScore');
+      resStatus.className = 'mt-2 text-lg font-bold text-slate-400';
+      resStatusDetail.textContent = t('enterAbove');
+    }
+
+    function handleSingleInputTyping() {
+      const errorEl = document.getElementById('single-error');
+      errorEl.classList.add('hidden');
+      if (hasCalculatedSingle) {
+        hasCalculatedSingle = false;
+        resetSingleResultsUI();
+      }
+    }
+
+    function handleSingleFormSubmit(event) {
+      event.preventDefault();
+      calculateSinglePercent();
+    }
+
+    function setQuickPercent(val) {
+      const input = document.getElementById('single-percent-input');
+      input.value = val;
+      calculateSinglePercent();
+    }
+
+    function calculateSinglePercent() {
+      const input = document.getElementById('single-percent-input');
+      const errorEl = document.getElementById('single-error');
+      const rawVal = input.value.trim();
+
+      const resLetter = document.getElementById('res-letter');
+      const resRange = document.getElementById('res-range');
+      const resGpa = document.getElementById('res-gpa');
+      const resTrad = document.getElementById('res-traditional');
+      const resTradLabel = document.getElementById('res-traditional-label');
+      const resStatusCard = document.getElementById('res-status-card');
+      const resStatus = document.getElementById('res-status');
+      const resStatusDetail = document.getElementById('res-status-detail');
+
+      if (rawVal === '') {
+        hasCalculatedSingle = false;
+        resetSingleResultsUI();
+        errorEl.textContent = t('singleError');
+        errorEl.classList.remove('hidden');
+        input.focus();
+        return;
+      }
+
+      const num = parseFloat(rawVal);
+      const grade = evaluatePercentage(num);
+
+      if (!grade) {
+        hasCalculatedSingle = false;
+        resetSingleResultsUI();
+        errorEl.textContent = t('singleError');
+        errorEl.classList.remove('hidden');
+        input.focus();
+        return;
+      }
+
+      hasCalculatedSingle = true;
+      errorEl.classList.add('hidden');
+
+      const textColors = {
+        emerald: 'text-emerald-600',
+        amber:   'text-amber-600',
+        rose:    'text-rose-600',
+      };
+
+      const cardBgColors = {
+        emerald: 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-center flex flex-col justify-center',
+        amber:   'rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-center flex flex-col justify-center',
+        rose:    'rounded-2xl border border-rose-200 bg-rose-50/70 p-5 text-center flex flex-col justify-center',
+      };
+
+      const colorClass = textColors[grade.tone] || 'text-slate-900';
+      const localizedStatus = getLocalizedStatus(grade.letter);
+
+      resLetter.textContent = grade.letter;
+      resLetter.className = `mt-2 text-4xl font-extrabold ${colorClass}`;
+      resRange.textContent = `${t('rangePrefix')} ${grade.rangeLabel}`;
+
+      resGpa.textContent = grade.gpa.toFixed(2);
+      resGpa.className = `mt-2 text-4xl font-extrabold ${colorClass}`;
+
+      resTrad.textContent = grade.traditional;
+      resTrad.className = `mt-2 text-4xl font-extrabold ${colorClass}`;
+      resTradLabel.textContent = getLocalizedTradText(grade.traditional);
+
+      resStatusCard.className = cardBgColors[grade.tone];
+      resStatus.textContent = localizedStatus.status;
+      resStatus.className = `mt-2 text-lg font-bold ${colorClass}`;
+      resStatusDetail.textContent = localizedStatus.detail;
+    }
+
+    // =========================================================================
+    // 5. MODE 2: SUBJECT-BY-SUBJECT GPA CALCULATOR STATE & HANDLERS
+    // =========================================================================
+    let subjects = [];
+    let nextSubjectCounter = 1;
+
+    function handleAddSubject(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('subj-name');
+      const percentInput = document.getElementById('subj-percent');
+      const creditsInput = document.getElementById('subj-credits');
+      const errorEl = document.getElementById('subject-form-error');
+
+      const percent = parseFloat(percentInput.value);
+      const rawCredits = creditsInput.value.trim();
+      const credits = rawCredits === '' ? 1 : parseFloat(rawCredits);
+
+      // Validate Percentage
+      if (Number.isNaN(percent) || percent < 0 || percent > 100) {
+        errorEl.textContent = t('errInvalidPercent');
+        errorEl.classList.remove('hidden');
+        percentInput.focus();
+        return;
+      }
+
+      // Validate Credits
+      if (Number.isNaN(credits) || credits < 1 || credits > 30) {
+        errorEl.textContent = t('errInvalidCredits');
+        errorEl.classList.remove('hidden');
+        creditsInput.focus();
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+
+      const grade = evaluatePercentage(percent);
+      const rawName = nameInput.value.trim();
+      const seqNum = nextSubjectCounter++;
+
+      subjects.push({
+        id: Date.now() + Math.random(),
+        customName: rawName || null,
+        seqNum: seqNum,
+        percent: percent,
+        credits: credits,
+        grade: grade
+      });
+
+      // Reset inputs for rapid entry
+      nameInput.value = '';
+      percentInput.value = '';
+      percentInput.focus();
+
+      renderSubjectsAndGPA();
+    }
+
+    function removeSubject(id) {
+      subjects = subjects.filter((s) => s.id !== id);
+      if (subjects.length === 0) {
+        nextSubjectCounter = 1;
+      }
+      renderSubjectsAndGPA();
+    }
+
+    function clearAllSubjects() {
+      subjects = [];
+      nextSubjectCounter = 1;
+      renderSubjectsAndGPA();
+    }
+
+    function renderSubjectsAndGPA() {
+      const emptyState = document.getElementById('subjects-empty-state');
+      const tableWrapper = document.getElementById('subjects-table-wrapper');
+      const tbody = document.getElementById('subjects-tbody');
+      const clearBtn = document.getElementById('clear-all-btn');
+
+      const cumGpaEl = document.getElementById('cum-gpa');
+      const cumLetterBadge = document.getElementById('cum-letter-badge');
+      const cumAvgPercentEl = document.getElementById('cum-avg-percent');
+      const cumTradSummaryEl = document.getElementById('cum-traditional-summary');
+      const cumCreditsEl = document.getElementById('cum-credits');
+      const cumSubjectCountEl = document.getElementById('cum-subject-count');
+
+      if (subjects.length === 0) {
+        emptyState.classList.remove('hidden');
+        tableWrapper.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        tbody.innerHTML = '';
+
+        cumGpaEl.textContent = '0.00';
+        cumLetterBadge.textContent = '—';
+        cumAvgPercentEl.textContent = '0.0%';
+        cumTradSummaryEl.textContent = `${t('tradEquivPrefix')} —`;
+        cumCreditsEl.textContent = '0';
+        cumSubjectCountEl.textContent = t('subjectsAdded')(0);
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tableWrapper.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+
+      let totalCredits = 0;
+      let totalWeightedPoints = 0;
+      let totalWeightedPercent = 0;
+
+      tbody.innerHTML = subjects.map((subj, idx) => {
+        totalCredits += subj.credits;
+        totalWeightedPoints += subj.grade.gpa * subj.credits;
+        totalWeightedPercent += subj.percent * subj.credits;
+
+        const badgeClass = getToneBadgeClasses(subj.grade.tone);
+        const displayName = subj.customName || t('defaultSubjectName')(subj.seqNum);
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-3 sm:px-4 text-center text-xs font-semibold text-slate-400">
+              ${idx + 1}
+            </td>
+            <td class="py-3.5 px-4 sm:px-5 font-semibold text-slate-900">
+              ${escapeHtml(displayName)}
+            </td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-700">
+              ${subj.percent}%
+            </td>
+            <td class="py-3.5 px-3 text-center text-slate-600">
+              ${subj.credits}
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <span class="inline-block min-w-[2.25rem] px-2 py-0.5 rounded-md border text-xs font-extrabold ${badgeClass}">
+                ${subj.grade.letter}
+              </span>
+            </td>
+            <td class="py-3.5 px-3 text-center font-bold text-slate-900">
+              ${subj.grade.gpa.toFixed(2)}
+            </td>
+            <td class="py-3.5 px-3 text-center text-xs font-medium text-slate-600">
+              ${getLocalizedTradText(subj.grade.traditional)}
+            </td>
+            <td class="py-3.5 px-4 sm:px-5 text-right">
+              <button
+                type="button"
+                onclick="removeSubject(${subj.id})"
+                title="${escapeHtml(t('removeTitle'))}"
+                class="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const cumulativeGPA = totalCredits > 0 ? totalWeightedPoints / totalCredits : 0;
+      const weightedAvgPercent = totalCredits > 0 ? totalWeightedPercent / totalCredits : 0;
+      const overallGradeObj = evaluatePercentage(weightedAvgPercent);
+
+      cumGpaEl.textContent = cumulativeGPA.toFixed(2);
+      cumLetterBadge.textContent = `≈ ${getLetterFromGPA(cumulativeGPA)}`;
+      cumAvgPercentEl.textContent = `${weightedAvgPercent.toFixed(1)}%`;
+      cumTradSummaryEl.textContent = overallGradeObj
+        ? `${t('tradEquivPrefix')} ${getLocalizedTradText(overallGradeObj.traditional)}`
+        : `${t('tradEquivPrefix')} —`;
+      cumCreditsEl.textContent = Number.isInteger(totalCredits) ? totalCredits : totalCredits.toFixed(1);
+      cumSubjectCountEl.textContent = t('subjectsAdded')(subjects.length);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 6. REFERENCE TABLE RENDERING & COLLAPSE TOGGLE
+    // =========================================================================
+    function populateReferenceTable() {
+      const tbody = document.getElementById('reference-tbody');
+      tbody.innerHTML = GRADING_SCALE.map((tier) => {
+        const badgeClass = getToneBadgeClasses(tier.tone);
+        let tradDisplay = getLocalizedTradText(tier.traditional);
+        if (tier.letter === 'FX' || tier.letter === 'F') {
+          tradDisplay = `${tier.traditional} (${getLocalizedStatus(tier.letter).detail})`;
+        }
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-5">
+              <span class="inline-block min-w-[2.25rem] text-center px-2 py-0.5 rounded-md border text-xs font-extrabold ${badgeClass}">
+                ${tier.letter}
+              </span>
+            </td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${tier.gpa.toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-slate-600">${tier.rangeLabel}</td>
+            <td class="py-2.5 px-5 text-slate-700 font-medium">${tradDisplay}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleReferenceScale() {
+      const panel = document.getElementById('reference-panel');
+      const chevron = document.getElementById('reference-chevron');
+      const btn = document.getElementById('reference-toggle-btn');
+
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        panel.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    // Initialize reference table and default language on load
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('en');
+    });
+  </script>
+</body>
+</html>
